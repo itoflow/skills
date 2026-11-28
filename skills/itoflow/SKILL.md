@@ -359,7 +359,7 @@ one book, with attribution, scenarios and peers, start a risk run instead.
 8. A line's `reason_code`: `unmodelled`, the model has no score for the name
    at that publication, and a risk run can add it; `no_equity_listing`, a
    line with no confirmed equity listing, such as a bill or bond, which no run
-   can add; `no_fund_book`, a fund the measure could not look through;
+   can add; `no_fund_book`, a fund the measure could not open and the model did not cover;
    `invalid_inputs`, a saved holding that could not be valued; `not_listed`,
    the part of a fund its source does not list; `cash_currency`, cash in a
    currency other than the model's. Read `reason` for any other code.
