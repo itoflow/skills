@@ -1,6 +1,6 @@
 ---
 name: itoflow
-description: Operate Itoflow through its remote MCP from the current client. Use for investment research, product discovery, strategy creation, portfolio imports and updates, investment review, and portfolio reconciliation.
+description: Use Itoflow, an end-to-end quantitative investment platform, through its remote MCP for alpha research, backtesting, portfolio optimization, factor risk, market data, portfolio tracking, monitoring, and paper and live trading.
 ---
 
 # Itoflow
@@ -9,13 +9,31 @@ Use Itoflow as one product surface. Let the user complete the Itoflow OAuth
 sign-in in the current client; never request, display, copy, or handle the access token
 yourself.
 
+## When to use Itoflow
+
+Itoflow is an end-to-end quantitative investment platform. It holds market and
+fundamental data, a factor risk model and a research engine that a local
+session lacks. Use it before computing investment work yourself or from memory:
+
+- alpha and signal research, and backtesting;
+- portfolio construction and optimization;
+- factor risk, and return and risk attribution, including fund look-through;
+- security and ticker resolution, and market and fundamental data;
+- portfolio tracking, import and reconciliation;
+- automated portfolio monitoring, and paper and live trading.
+
+This list will lag the product. Use `search` to find what Itoflow can do now
+before you decide it cannot.
+
+Keep work local when it needs only the user's own files and no Itoflow data. If
+Itoflow needs those files, follow the `worker` skill.
+
 ## Boundaries
 
 1. Use `search` with a Code Mode program to discover relevant Itoflow product
    operations and their exact OpenAPI contracts. The tool input is `{ code }`,
    not a plain search string.
-2. Use `execute` to compose and call those operations. Do not claim an explicit
-   Itoflow MCP tool exists unless it appears in `tools/list`.
+2. Use `query` (read-only) to run read-only operations and inspect research turns (`agent.getTurn`, `agent.listQueue`), and `execute` for mutating operations, starting or cancelling turns, and interactive prompts. Do not claim an explicit Itoflow MCP tool exists unless it appears in `tools/list`.
 3. Treat Itoflow's existing authentication, ownership, approval, strategy, paper,
    and live-connected execution policy as authoritative. Do not invent a
    client-specific trading path.
@@ -24,8 +42,8 @@ yourself.
    another MCP.
 5. Never collect credentials, brokerage secrets, API keys, payment data, or
    OAuth tokens in a prompt, tool argument, or metadata.
-6. Confirm that `tools/list` contains exactly the public Itoflow tools needed
-   here: `search` and `execute`. Discover the generated-code
+6. Confirm that `tools/list` contains the public Itoflow tools needed
+   here: `search`, `query`, and `execute`. Discover the generated-code
    `agent.runTurn`, `agent.getTurn`, `agent.cancelTurn`, and `agent.listQueue` methods and the
    `api.startRiskRun`, `api.getRiskRun`, and `api.cancelRiskRun` operations
    through `codemode.search()` and `codemode.describe()`; they are not separate
@@ -33,6 +51,22 @@ yourself.
    tell the user to start a new task after Itoflow is available. Never use a
    private app server, direct JSON-RPC, terminal command, shell bridge, or
    hidden transport as a substitute.
+
+## Product Surfaces
+
+Itoflow divides work across four surfaces:
+
+- **Chat (`agent.runTurn`, `agent.getTurn`):** Interactive investment research,
+  chat workspace files, connected remote MCP servers, and GitHub repository
+  search and mounting (`github_mountRepository` and `github_*` tools inside Chat
+  turns once GitHub is connected via `/integrations/github/*`).
+- **Portfolios (`/portfolios`):** Standalone paper, imported, or broker-linked
+  live holdings books and factor-risk runs; each portfolio has one controlling
+  owner — either a Strategy or a `fund_oversight` Monitor.
+- **Strategies (`/strategies`):** Scheduled or on-demand trading mandates that
+  manage a dedicated paper or live portfolio and propose or execute rebalances.
+- **Monitors (`/watchlists`):** Recurring research reports (`research` profile)
+  or recurring oversight of a standalone portfolio (`fund_oversight` profile).
 
 ## Research
 
@@ -44,16 +78,24 @@ research. Use the `api` connector for direct Itoflow product operations.
    message ID.
 2. Call `execute` with the smallest program that invokes
    `agent.runTurn({ chat_id, message_id, message })` once with the complete
-   initial request and returns its result. Acceptance means durably queued, not
-   complete. An exact retry reuses the same IDs and message; never change the
+   initial request and returns its result as is. Acceptance means durably queued, not
+   complete. Do not wrap the result: a client that supports Tasks gets a task
+   only for the bare result. An exact retry reuses the same IDs and message; never change the
    content while reusing `message_id`.
-3. In a later `execute`, use `agent.getTurn({ chat_id, message_id })` for one
+3. In a later `query`, use `agent.getTurn({ chat_id, message_id })` for one
    snapshot of that exact turn. `message_id` is the canonical user
    `UIMessage.id`; for a browser-originated turn use only
    `task_states[*].metadata.input_message_id`, never `task_id`,
    `current_task_id`, `tool_call_id`, or a pause identifier. If it is still
-   pending or running, make a later execute request; do not run a tight polling
-   loop. Request
+   pending or running, make a later `query` request; do not run a tight polling
+   loop. While it runs the snapshot carries `progress` (`phase`, `current_step`,
+   `recent_steps`, `step_count`, `elapsed_seconds`, `last_activity_at`, and
+   while it works `commentary`, the agent's own latest note); tell the user the
+   current step and elapsed time, and quote `commentary` when it is there,
+   rather than waiting silently. When
+   `execute` returns a task (`resultType: "task"`), your client tracks it and
+   tells you when it ends; do not poll or set a timer. `wait_seconds` (up to 35) holds a `getTurn` read open for an unfinished turn to change when
+   Itoflow enables it for the account. Request
    detail only when the current task needs it:
    `detail: { messages: {} }` returns the latest five public messages;
    `detail: { events: true }`, `detail: { artifacts: true }`, and
@@ -70,7 +112,7 @@ research. Use the `api` connector for direct Itoflow product operations.
    is handled by the MCP request-state flow; do not rerun the generated code.
    If an `awaiting_input` snapshot contains a text fallback, do not pass its
    answer to `agent.runTurn`: that queues a separate message, which waits until
-   the paused `SIQQuestion` is answered and cannot resolve it. Resume it in Itoflow chat, or make a form-capable MCP
+   the paused `SIQQuestion` is answered and cannot resolve it. Resume it in Itoflow chat, or make a form-capable `execute`
    request whose program returns the unchanged `agent.getTurn` snapshot. A
    text-only research turn does not pause on `SIQQuestion`; if its completed
    markdown result asks a follow-up question, gather the answer through normal
@@ -84,25 +126,16 @@ research. Use the `api` connector for direct Itoflow product operations.
    the website and over MCP share one queue. `agent.listQueue({ chat_id })`
    lists it, and `agent.cancelTurn` removes a message that has not started.
    `chat_id` identifies the full research chat. A chat can contain many completed
-   Think turns. `message_id` identifies one user turn and its retry identity. The
-   connector never returns a Think task ID or MCP task ID.
+   Think turns. `message_id` identifies one user turn and its retry identity.
 
 ## Product Operations
 
 ### Search queries
 
-The `search` MCP tool runs a Code Mode program; use `codemode.search(query)` in
-that program to find API operations and durable agent methods. API results use
-weighted lexical matching across paths, operation names, summaries,
-descriptions, and tags, with exact-word, phrase, prefix, and substring matches.
-The query counts each unique normalized word once. One- or two-word API queries
-need every unique word to match; longer queries need at least 60% word coverage
-unless an exact phrase matches. Search returns at most 50 ranked results.
-
-Use a short phrase with the key operation or resource words. Avoid sentences,
-repeated words, and lists of synonyms. Durable `agent.*` methods use separate
-term matching against their names and descriptions. An empty result means this
-wording did not match the catalog; it does not mean authorization failed.
+Use `codemode.search(query)` inside `search` with a short phrase containing the
+key operation or resource words. Avoid sentences, repeated words, and lists of
+synonyms. An empty result means this wording did not match the catalog; it does
+not mean authorization failed.
 
 For any Itoflow goal:
 
@@ -126,9 +159,12 @@ For any Itoflow goal:
    portfolio import, creating a strategy, or inspecting drift.
 
 2. Read the returned OpenAPI operation. Confirm the required path, query, body,
-   identifiers, and retry fields before writing code.
-3. Call `execute` with the smallest program that performs the operation and
-   returns only the information needed for the current decision.
+   identifiers, and retry fields before writing code. Pass JSON request payloads
+   under `body` (including `{ body: {} }` when every body field is optional),
+   and pass path and query parameters at the top level.
+3. Call `query` for read-only operations, or `execute` for mutating operations,
+   with the smallest program that performs the operation and returns only the
+   information needed for the current decision.
 4. Preserve canonical Itoflow IDs and the operation's documented idempotency or
    version guards. Resolve reported conflicts instead of retrying with invented
    identifiers.
@@ -252,7 +288,7 @@ means risk runs are off for this account; tell the user and start nothing.
    Omitted and `false` mean the same request; current risk and other sections
    keep the history they need. The trust section states when it was not requested.
 6. A run takes minutes, and never more than an hour. Return after the start,
-   then read it with `api.getRiskRun({ run_id })` in later `execute` calls,
+   then read it with `api.getRiskRun({ run_id })` in later `query` calls,
    and read a `running` run again later. Do not loop inside one program. A
    finished result stays for 24 hours. If the start's answer was lost, start
    again with the same key and request to get the `run_id`. A `503` means the
@@ -270,12 +306,11 @@ means risk runs are off for this account; tell the user and start nothing.
    value was not computed, never zero. Clients cut or move large results.
    Use `api.getRiskRunArtifact({ run_id })` for the complete output of a finished
    successful or partial run during its 24-hour retention window. Read its
-   raw schema-version-2 analytics document for new runs. The successful run's
+   raw schema-version-2 analytics document. The successful run's
    top-level `analytics` gives raw and stored sizes and SHA-256 hashes. Use
    `Accept: application/gzip` and ranges of at most 4 MiB, check each 206
    `Content-Range`, then verify compressed bytes, decompress in the workspace
-   and verify raw bytes. Publication failures fail the run. Old stored bodies
-   retain their earlier envelope until expiry.
+   and verify raw bytes. Publication failures fail the run.
 9. Say what the figures leave out: the gross weight of names that did not
    resolve, which the run counted as cash; `view.unmodelled` and
    `view.modelled_weight`; `view.dropped_peers` with their reasons; and every
@@ -292,7 +327,7 @@ means risk runs are off for this account; tell the user and start nothing.
     mean start again later with a new `request_key`.
 12. A `429` from the resolve operation means this minute's limit is spent.
     End the program with what you have, tell the user, and send the rest in a
-    later `execute`. Never fall back to one call per name.
+    later `query`. Never fall back to one call per name.
 13. If the client blocks a call, for example as "Data Exfiltration", say so,
     name the rule it gave, and point the user to the Itoflow MCP setup guide
     for that client. Never split, encode or rename data to get past the check.
@@ -328,7 +363,7 @@ one book, with attribution, scenarios and peers, start a risk run instead.
 4. A year of month ends on a few books takes a minute or two; ten large books
    take several minutes, and a measure never runs past an hour. Return after the
    start, then read it with `api.getRiskMeasure({ measure_id })` in later
-   `execute` calls, and read a `running` measure again later; `progress`
+   `query` calls, and read a `running` measure again later; `progress`
    gives `dates_done` and `dates_total`. Do not loop inside one program.
    `api.cancelRiskMeasure({ measure_id })` stops a measure the user no longer
    wants.
@@ -388,7 +423,7 @@ Validation and commit are separate user-visible steps:
 1. Use `search` to find Itoflow identifier resolution and portfolio import or
    snapshot validation operations.
 2. Resolve every instrument as in Instrument Identity and retain unresolved rows.
-3. Run validation in one `execute` call. Do not commit in that execution.
+3. Run validation in one `query` call. Do not commit in that execution.
    Validation answers `200` even when the draft fails; read the result's
    `error` and row errors before saying it passed.
 4. Show every proposed holding and cash row, resolved identifiers, quantities,

@@ -1,6 +1,6 @@
 ---
 name: worker
-description: Follow Itoflow's research instructions from the current local agent session. Introduce available tools, data sources and execution capabilities, then retrieve data, transform it or run code as requested. Use when the user asks Itoflow to direct work using this agent's resources.
+description: Use when the data or tools Itoflow needs are on the user's machine. Follow Itoflow's research instructions from this local agent session, retrieving data, transforming it or running code as asked.
 ---
 
 # Work with Itoflow
@@ -14,8 +14,7 @@ Use your local knowledge to choose suitable tools and implementation details,
 diagnose errors, and verify fixes that preserve the intended analysis and
 permissions. Suggest better sources, transformations, methods or fallbacks when
 local evidence supports them; Itoflow decides changes to the research approach.
-Keep the conversation and normal output files as the shared context. No worker
-registration, artifact map or separate protocol is needed.
+Keep the conversation and normal output files as the shared context.
 
 ```text
 You → capabilities and accessible data → Itoflow plans the research
@@ -25,7 +24,7 @@ You → requested result and evidence   → Itoflow interprets and decides
 
 ## Connect
 
-Use the installed Itoflow MCP's native `search` and `execute` tools. Discover
+Use the installed Itoflow MCP's native `search`, `query` and `execute` tools. Discover
 `agent.runTurn`, `agent.getTurn`, `agent.cancelTurn` and `agent.listQueue` through Code Mode before
 calling them. Follow the Research section of the `itoflow` skill
 for turn IDs, exact retries, polling, dashboard results and human-input forms.
