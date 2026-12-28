@@ -24,6 +24,8 @@ const publicHosts = new Set([
   "agent-plugins.org",
   "agentskills.io",
   "modelcontextprotocol.io",
+  "static.modelcontextprotocol.io",
+  "registry.modelcontextprotocol.io",
   "code.claude.com",
   "claude.com",
   "support.claude.com",
@@ -34,6 +36,8 @@ const publicHosts = new Set([
   "cursor.com",
   "chatgpt.com",
   "geminicli.com",
+  "docs.earendil.com",
+  "registry.npmjs.org",
   "skills.sh",
   "www.apache.org",
   "www.w3.org",
@@ -46,6 +50,7 @@ const publicGitHubOwners = new Set([
   "vercel-labs",
   "google-gemini",
   "microsoft",
+  "modelcontextprotocol",
 ]);
 
 const secretPatterns = [
@@ -270,6 +275,50 @@ check(
 check(
   same(gemini.mcpServers, { itoflow: { httpUrl: serverUrl } }),
   `gemini-extension.json must declare only ${serverUrl}`,
+);
+
+// MCP Registry: the same server. Its version changes only with this file.
+const server = readJson("server.json");
+check(
+  server.name === `io.github.itoflow/${name}`,
+  "server.json name must start with io.github.itoflow/, the name our release job may publish",
+);
+check(
+  /^\d+\.\d+\.\d+$/.test(server.version ?? ""),
+  "server.json version must be a plain semver such as 1.2.3",
+);
+check(
+  server.description?.length <= 100,
+  "server.json description must be 100 characters or fewer",
+);
+check(
+  same(server.remotes, [{ type: "streamable-http", url: serverUrl }]),
+  `server.json must declare only ${serverUrl}`,
+);
+
+// Pi: an npm package that loads the same skills and registers the same server.
+const npm = readJson("package.json");
+for (const key of ["version", "description", "homepage", "license"]) {
+  check(npm[key] === claude[key], `package.json ${key} differs from Claude's`);
+}
+check(
+  same(npm.pi, { extensions: ["./pi/server.js"], skills: ["./skills"] }),
+  "package.json must load only ./pi/server.js and ./skills in Pi",
+);
+check(
+  same(npm.files, ["pi", "skills"]),
+  "package.json must publish only pi/ and skills/",
+);
+check(
+  !npm.scripts && !npm.dependencies,
+  "package.json must not run scripts or add dependencies on install",
+);
+const piServer = existsSync(join(root, "pi/server.js"))
+  ? readFileSync(join(root, "pi/server.js"), "utf8")
+  : "";
+check(
+  piServer.includes(`url: "${serverUrl}"`),
+  `pi/server.js must register ${serverUrl}`,
 );
 
 // Skills

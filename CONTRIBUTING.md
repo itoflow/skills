@@ -30,6 +30,8 @@ To try the plugin from your checkout, see
   examples, and say that they are made up.
 - Use public funds or tickers in examples, never a customer's holdings.
 - A change to anything a client installs needs a new plugin version.
+- A change to `server.json`, our MCP Registry entry, needs a new version in that
+  file. The registry never changes a published version.
 
 By contributing, you agree that your work is licensed under the
 [Apache License 2.0](LICENSE).

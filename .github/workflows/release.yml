@@ -1,6 +1,8 @@
 name: Release
 
-# Each new plugin version on main is published as a release, itoflow--v<version>.
+# Each new plugin version on main is published as a release, itoflow--v<version>,
+# and then to npm as @itoflow/skills. A new server.json version goes to the
+# MCP Registry.
 on:
   push:
     branches: [main]
@@ -106,3 +108,81 @@ jobs:
           done
           gh release create "$TAG" "${files[@]}" "$RUNNER_TEMP"/latest/* \
             --target "$GITHUB_SHA" --title "Itoflow plugin $VERSION" --notes "$notes" --latest="$latest"
+
+  # npm trusts this workflow file by name, so no npm token is stored.
+  npm:
+    needs: release
+    runs-on: ubuntu-latest
+    # npm trusts this environment, which only main may use.
+    environment: npm
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+
+      - name: Publish a new version to npm
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # npm makes each publish the latest, so a re-run of an older build stops here.
+          head=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" -q .object.sha)
+          if [ "$head" != "$GITHUB_SHA" ]; then
+            echo "::notice::main has moved on to $head; that commit's run publishes to npm."
+            exit 0
+          fi
+          version=$(node -p "require('./package.json').version")
+          status=$(curl -sS -o /dev/null -w '%{http_code}' "https://registry.npmjs.org/@itoflow%2fskills/$version")
+          case "$status" in
+            200) echo "::notice::@itoflow/skills $version is already on npm; nothing to publish." ;;
+            404) npm publish --access public ;;
+            *) echo "::error::npm answered $status for @itoflow/skills $version"; exit 1 ;;
+          esac
+
+  # The MCP Registry trusts workflows of the itoflow organization for names that
+  # start with io.github.itoflow/, so no registry key is stored.
+  registry:
+    needs: release
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Publish a new server.json version to the MCP Registry
+        env:
+          PUBLISHER: https://github.com/modelcontextprotocol/registry/releases/download/v1.8.28/mcp-publisher_linux_amd64.tar.gz
+          PUBLISHER_SHA256: 8ba42ca239ce11eea875c006dd258e7992ee0bbac2ebc8adcb3a5aeeb9493943
+        run: |
+          name=$(jq -r '.name | @uri' server.json)
+          version=$(jq -r .version server.json)
+          status=$(curl -sS -o "$RUNNER_TEMP/listed.json" -w '%{http_code}' "https://registry.modelcontextprotocol.io/v0.1/servers/$name/versions/$version")
+          case "$status" in
+            200)
+              # The registry never changes a published version.
+              if ! diff <(jq -S .server "$RUNNER_TEMP/listed.json") <(jq -S . server.json); then
+                echo "::error::server.json differs from the published $version; raise its version"
+                exit 1
+              fi
+              echo "::notice::server.json $version is already in the registry; nothing to publish."
+              exit 0 ;;
+            404) ;;
+            *) echo "::error::The registry answered $status for server.json $version"; exit 1 ;;
+          esac
+          curl -fsSL -o "$RUNNER_TEMP/publisher.tar.gz" "$PUBLISHER"
+          echo "$PUBLISHER_SHA256  $RUNNER_TEMP/publisher.tar.gz" | sha256sum -c -
+          tar xzf "$RUNNER_TEMP/publisher.tar.gz" -C "$RUNNER_TEMP" mcp-publisher
+          "$RUNNER_TEMP/mcp-publisher" login github-oidc
+          "$RUNNER_TEMP/mcp-publisher" publish

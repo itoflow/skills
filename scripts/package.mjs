@@ -42,6 +42,8 @@ const pluginPaths = [
   "plugin.json",
   "mcp.json",
   "gemini-extension.json",
+  "package.json",
+  "pi",
   "assets",
   "skills",
 ];
@@ -54,6 +56,7 @@ const builds = {
       "LICENSE",
       "SECURITY.md",
       "CONTRIBUTING.md",
+      "server.json",
       ".agents",
       ...pluginPaths,
     ],

@@ -512,8 +512,9 @@ MCP may provide a snapshot, but it is not required.
 - Preserve the user's Itoflow strategy constraints, including position sizing,
   cash reserve, exclusions, and approval mode.
 - Never approve a live trade or change approval policy without explicit user
-  consent. Auto-approval may suit paper exploration, but discourage it when a
-  paper portfolio mirrors real holdings because it can increase drift.
+  consent. Uploaded paper portfolios start with auto-approval on. When a paper
+  portfolio mirrors real holdings, tell the user its simulated trades can drift
+  from their broker account, and that they can turn approval back on.
 - When Itoflow exposes a decision review, inspect the complete decision and all
   affected trades, execution mode, blockers, and version guards. Do not approve
   a convenient subset if the product action is atomic.

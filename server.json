@@ -1,0 +1,18 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.itoflow/itoflow",
+  "title": "Itoflow",
+  "description": "Agent stack for portfolio management: quant research, backtests, factor risk and monitoring.",
+  "websiteUrl": "https://docs.itoflow.ai/mcp/install",
+  "repository": {
+    "url": "https://github.com/itoflow/skills",
+    "source": "github"
+  },
+  "version": "1.0.0",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://mcp.itoflow.ai/mcp"
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "name": "@itoflow/skills",
+  "version": "0.4.11",
+  "description": "Connect to Itoflow for investment research, portfolios and strategies, with an optional skill that lets Itoflow direct work on your own machine.",
+  "type": "module",
+  "author": {
+    "name": "Itoflow",
+    "email": "support@itoflow.ai",
+    "url": "https://itoflow.ai/"
+  },
+  "homepage": "https://docs.itoflow.ai/mcp/overview",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/itoflow/skills.git"
+  },
+  "bugs": "https://github.com/itoflow/skills/issues",
+  "license": "Apache-2.0",
+  "keywords": [
+    "investing",
+    "portfolio",
+    "research",
+    "itoflow",
+    "pi-package"
+  ],
+  "files": [
+    "pi",
+    "skills"
+  ],
+  "pi": {
+    "extensions": [
+      "./pi/server.js"
+    ],
+    "skills": [
+      "./skills"
+    ]
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

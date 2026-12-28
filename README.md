@@ -2,13 +2,13 @@
 
 Connect your AI agent to [Itoflow](https://itoflow.ai/) for investment
 research, portfolios, strategies and monitors. The plugin adds the Itoflow MCP
-server and two skills to Claude, ChatGPT, Codex, Gemini, GitHub Copilot, Cursor
+server and two skills to Claude, ChatGPT, Codex, GitHub Copilot, Cursor, Pi
 and other agents.
 
-| Skill | Use it to |
-| --- | --- |
-| [`itoflow`](skills/itoflow/SKILL.md) | Run research and work with portfolios, strategies and monitors. |
-| [`worker`](skills/worker/SKILL.md) | Let Itoflow lead an analysis that needs files, databases or tools on your machine. |
+| Skill                                | Use it to                                                                          |
+| ------------------------------------ | ---------------------------------------------------------------------------------- |
+| [`itoflow`](skills/itoflow/SKILL.md) | Run research and work with portfolios, strategies and monitors.                    |
+| [`worker`](skills/worker/SKILL.md)   | Let Itoflow lead an analysis that needs files, databases or tools on your machine. |
 
 Each client signs you in through your browser and stores the sign-in itself.
 The plugin holds no keys or tokens.
@@ -21,15 +21,15 @@ Install the plugin → Sign in to Itoflow → Check the connection → Read and 
 
 Your agent can read your Itoflow data and change it.
 
-| Goal | Example request |
-| --- | --- |
-| Research an investment question | "Use Itoflow to compare SPY and VTI, with sources and key differences." |
-| Review holdings | "List my Itoflow portfolios, then summarize the holdings in the one I choose." |
-| Import a portfolio | "Validate these holdings and show me the proposed import before saving it." |
-| Create or change a monitor | "Create a research monitor for NVDA and TSM that reports material news and filings every weekday at 07:30. Show it to me before creating it." |
-| Create or edit a strategy | "Raise the cash reserve in my Itoflow strategy to 10%." |
-| Check strategies and monitors | "Show my strategies and monitors, and summarize their latest results." |
-| Get research files | "Find the CSV this Itoflow chat produced and read it." |
+| Goal                            | Example request                                                                                                                               |
+| ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| Research an investment question | "Use Itoflow to compare SPY and VTI, with sources and key differences."                                                                       |
+| Review holdings                 | "List my Itoflow portfolios, then summarize the holdings in the one I choose."                                                                |
+| Import a portfolio              | "Validate these holdings and show me the proposed import before saving it."                                                                   |
+| Create or change a monitor      | "Create a research monitor for NVDA and TSM that reports material news and filings every weekday at 07:30. Show it to me before creating it." |
+| Create or edit a strategy       | "Raise the cash reserve in my Itoflow strategy to 10%."                                                                                       |
+| Check strategies and monitors   | "Show my strategies and monitors, and summarize their latest results."                                                                        |
+| Get research files              | "Find the CSV this Itoflow chat produced and read it."                                                                                        |
 
 Changes follow Itoflow's own rules. The `itoflow` skill shows you a portfolio
 import before it saves it and waits for your confirmation. Live trades still
@@ -44,19 +44,18 @@ it installs:
 - **Plugin**: the Itoflow server and both skills, installed together.
 - **Server + skills**: you add the server and the skills in two steps.
 
-| Product | Where | You get | Steps |
-| --- | --- | --- | --- |
-| Claude Code | Terminal, Claude desktop app (Code tab), VS Code, JetBrains | Plugin | [Claude Code](#claude-code) |
-| Claude | claude.ai, Claude desktop app, Cowork, mobile app | Plugin | [Claude](#claude-web-and-desktop-app) |
-| Codex | Terminal, ChatGPT desktop app | Plugin | [Codex](#codex) |
-| Codex | IDE extension | Server + skills | [Codex](#codex) |
-| ChatGPT | chatgpt.com, ChatGPT desktop app | Plugin | [ChatGPT](#chatgpt) |
-| Gemini CLI | Terminal | Plugin | [Gemini](#gemini) |
-| Gemini app | gemini.google.com, mobile app | Server + skills | [Gemini](#gemini) |
-| GitHub Copilot | Copilot CLI, VS Code | Plugin | [GitHub Copilot](#github-copilot) |
-| GitHub Copilot | Visual Studio, JetBrains | Server + skills | [GitHub Copilot](#github-copilot) |
-| Cursor | Cursor app | Plugin | [Cursor](#cursor) |
-| Any other client | | Server + skills | [Any other client](#any-other-client) |
+| Product          | Where                                                       | You get         | Steps                                 |
+| ---------------- | ----------------------------------------------------------- | --------------- | ------------------------------------- |
+| Claude Code      | Terminal, Claude desktop app (Code tab), VS Code, JetBrains | Plugin          | [Claude Code](#claude-code)           |
+| Claude           | claude.ai, Claude desktop app, Cowork, mobile app           | Plugin          | [Claude](#claude-web-and-desktop-app) |
+| Codex            | Terminal, ChatGPT desktop app                               | Plugin          | [Codex](#codex)                       |
+| Codex            | IDE extension                                               | Server + skills | [Codex](#codex)                       |
+| ChatGPT          | chatgpt.com, ChatGPT desktop app                            | Plugin          | [ChatGPT](#chatgpt)                   |
+| GitHub Copilot   | Copilot CLI, VS Code                                        | Plugin          | [GitHub Copilot](#github-copilot)     |
+| GitHub Copilot   | Visual Studio, JetBrains                                    | Server + skills | [GitHub Copilot](#github-copilot)     |
+| Cursor           | Cursor app                                                  | Plugin          | [Cursor](#cursor)                     |
+| Pi               | Terminal                                                    | Plugin          | [Pi](#pi)                             |
+| Any other client |                                                             | Server + skills | [Any other client](#any-other-client) |
 
 You need an Itoflow account. Sign-in happens in your browser the first time the
 client connects to `https://mcp.itoflow.ai/mcp`.
@@ -144,9 +143,9 @@ See [Plugins](https://learn.chatgpt.com/docs/plugins) and
 
 ChatGPT installs the plugin in one of two ways:
 
-| Way | Who does it |
-| --- | --- |
-| Upload the plugin archive | You, on chatgpt.com |
+| Way                                | Who does it                                          |
+| ---------------------------------- | ---------------------------------------------------- |
+| Upload the plugin archive          | You, on chatgpt.com                                  |
 | Import this repository from GitHub | A workspace admin; ChatGPT keeps it up to date daily |
 
 **Upload the plugin archive (you, on the web):**
@@ -180,33 +179,8 @@ and [importing marketplaces from GitHub](https://help.openai.com/en/articles/200
 
 ### Gemini
 
-**Gemini CLI (terminal):**
-
-```bash
-gemini extensions install https://github.com/itoflow/skills
-```
-
-Gemini CLI installs the latest release. It finds the Itoflow sign-in by itself
-and opens your browser the first time you use a tool; run `/mcp auth itoflow`
-to sign in again. See
-[Gemini CLI extensions](https://geminicli.com/docs/extensions/reference/).
-
-**Gemini app (gemini.google.com and mobile):**
-
-1. On gemini.google.com, open **Settings → Connected Apps**, then under
-   **Custom apps** choose **Add a custom app** and enter
-   `https://mcp.itoflow.ai/mcp`. Sign in when Gemini asks. Apps you add on the
-   web also work in the mobile app.
-2. Download
-   [`itoflow-skill-itoflow.zip`](https://github.com/itoflow/skills/releases/latest/download/itoflow-skill-itoflow.zip)
-   and
-   [`itoflow-skill-worker.zip`](https://github.com/itoflow/skills/releases/latest/download/itoflow-skill-worker.zip),
-   then upload each under **Settings → Skills → Upload**.
-
-Custom apps need a personal Google account, age 18 or over, a location in the
-US, and Keep Activity turned on. See
-[custom apps](https://support.google.com/gemini/answer/17209137) and
-[skills](https://support.google.com/gemini/answer/17094296) in Gemini's help.
+Gemini CLI can't sign in to Itoflow with just the server address. We haven't
+confirmed that the Gemini app on gemini.google.com can sign in.
 
 ### GitHub Copilot
 
@@ -268,6 +242,17 @@ off by default on Enterprise. An admin can instead import this repository under
 **Dashboard → Plugins & MCPs → Add Marketplace → Import from Repo**, so members
 install it from **Customize**. See [Cursor plugins](https://cursor.com/docs/plugins).
 
+### Pi
+
+```bash
+pi install git:github.com/itoflow/skills
+```
+
+Start Pi, run `/mcp login itoflow` and sign in. Use the skills as
+`/skill:itoflow` and `/skill:worker`.
+
+See [Pi packages](https://docs.earendil.com/pi/latest/packages) in Pi's docs.
+
 ### Any other client
 
 Add the two parts yourself:
@@ -279,11 +264,11 @@ Add the two parts yourself:
    [latest release](https://github.com/itoflow/skills/releases/latest).
 2. Add the server with these settings, then sign in when the client asks:
 
-   | Setting | Value |
-   | --- | --- |
-   | Server name | `itoflow` |
-   | Server URL | `https://mcp.itoflow.ai/mcp` |
-   | Transport | Streamable HTTP (often labeled HTTP) |
+   | Setting        | Value                                       |
+   | -------------- | ------------------------------------------- |
+   | Server name    | `itoflow`                                   |
+   | Server URL     | `https://mcp.itoflow.ai/mcp`                |
+   | Transport      | Streamable HTTP (often labeled HTTP)        |
    | Authentication | OAuth, through the client's browser sign-in |
 
 The skills need the server connection.
@@ -377,6 +362,7 @@ next start a session or run `/reload-plugins`.
 .agents/plugins/       Codex marketplace
 plugin.json, mcp.json  Agent Plugins manifest and MCP server
 gemini-extension.json  Gemini CLI extension
+package.json, pi/      Pi package
 .mcp.json              MCP server for Claude Code and Codex
 skills/                The skills
 assets/                Icons for plugin directories
