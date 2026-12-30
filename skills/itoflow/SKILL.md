@@ -283,10 +283,6 @@ means risk runs are off for this account; tell the user and start nothing.
    the next. A retry with the same key and request joins the run it started,
    up to 24 hours after that run ends. The same key with another request
    returns `409`, so use a new key for any other request.
-   Forecast quality is off by default. Set `request.include_forecast_quality`
-   to `true` only when the user asks for the historical forecast-quality check.
-   Omitted and `false` mean the same request; current risk and other sections
-   keep the history they need. The trust section states when it was not requested.
 6. A run takes minutes, and never more than an hour. Return after the start,
    then read it with `api.getRiskRun({ run_id })` in later `query` calls,
    and read a `running` run again later. Do not loop inside one program. A
